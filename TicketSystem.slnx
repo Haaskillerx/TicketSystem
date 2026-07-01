@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="TicketSystem.Data/TicketSystem.Data.csproj" />
+  <Project Path="TicketSystem.Models/TicketSystem.Models.csproj" />
+  <Project Path="TicketSystem.Utilities/TicketSystem.Utilities.csproj" />
+  <Project Path="TicketSystem/TicketSystem.csproj" />
+</Solution>

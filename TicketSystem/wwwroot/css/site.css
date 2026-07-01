@@ -1,0 +1,99 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+/* ESTILOS PERSONALIZADOS */
+
+/* The wrapper element */
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+    /* The hidden tooltip element */
+    .tooltip-container .tooltip-text {
+        visibility: hidden;
+        opacity: 0;
+        width: 500px;
+        height:100px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 6px 0;
+        /* Absolute placement above parent */
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        /* Smooth appearance fade */
+        transition: opacity 0.2s ease-in-out;
+    }
+
+        /* Micro-triangle pointer at the bottom of the bubble */
+        .tooltip-container .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+    /* Show the tooltip when hovering over the container */
+    .tooltip-container:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* Ajustar la posición del tooltip */
+.tooltip-container:hover .tooltip-text {
+    bottom: auto;
+    top: -255%; /* Ajusta esto según sea necesario */
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Usar position: sticky para que el tooltip se mantenga visible */
+.tooltip-text.sticky {
+    visibility: visible;
+    opacity: 1;
+    bottom: auto;
+    top: -125%; /* Ajusta esto según sea necesario */
+    left: 50%;
+    transform: translateX(-50%);
+    position: sticky;
+}

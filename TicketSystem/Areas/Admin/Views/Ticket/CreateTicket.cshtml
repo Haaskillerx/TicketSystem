@@ -1,0 +1,329 @@
+﻿@model TicketSystem.Models.ViewModels.CreateTicketVM
+
+@{
+    ViewData["Title"] = "Create Ticket";
+}
+
+
+<div class="page" style="">
+    <h4>New Ticket</h4>
+    <div class="card p-2">
+
+    <!-- FORM -->
+    <form id="ticketForm" asp-action="Create" method="post">
+
+        <div class="row">
+            <div class="mb-3 col-12">
+                <label asp-for="Title"></label>
+                <input id="title" asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 col-12">
+                <label asp-for="Description"></label>
+                <textarea id="description" style="resize:none;" asp-for="Description" class="form-control" rows="6"
+                placeholder="Describe the problem with details..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="mb-3 col-6">
+                <label>Status</label>
+                <select id="status" asp-for="StatusId" asp-items="Model.Statuses" class="form-control">
+                    <option value="0" disabled readonly>Select status</option>
+                </select>
+            </div>
+
+            <div class="mb-3 col-6">
+                <label>Priority</label>
+                <select id="priority" asp-for="PriorityId" asp-items="Model.Priorities" class="form-control">
+                    <option value="" disabled readonly="readonly">Select priority</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="mb-3 col-6">
+                <label>Department</label>
+                <select id="department-id" onchange="onChangeDepartment();" asp-for="DepartmentId" asp-items="Model.Departments" class="form-control">
+                    <option value="" >Select department</option>
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 col-6">
+                <label>Category</label>
+                <select disabled id="category-id" asp-for="CategoryId" asp-items="Model.Categories" class="form-control">
+                    <option value=""  readonly>Select a department first...</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="mb-3 col-4">
+                <label>Assigned To:</label>
+                <select disabled id="assigned-to-id" asp-for="AssignedToId" asp-items="Model.UserToAssigned" class="form-control">
+                    <option value="" readonly>Select a department first...</option>
+                </select>
+                <span asp-validation-for="AssignedToId" class="text-danger"></span>
+            </div>
+        </div>
+
+ 
+
+    </form>
+    <hr />
+    <!-- FORM -->
+        <div class="d-flex justify-content-center">
+        <button onClick="CreateUpdateTicket();" id='CreateTicket' type="submit" class="btn btn-primary btn-m">
+            Create Ticket
+        </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- END HTML -->
+
+
+
+@section Scripts {
+
+    @{
+        <partial name="_ValidationScriptsPartial" />
+    }
+
+    <script>
+
+                //OnDocumentLoad
+        $(function () {
+
+            // Your JavaScript code here will run when the DOM is ready.
+            //loadTickets(1);
+
+        });
+
+
+        /**** LOAD COMBOBOX ON CHANGE */
+        /**** LOAD COMBOBOX ON CHANGE */
+        /**** LOAD COMBOBOX ON CHANGE */
+        async function onChangeDepartment()
+        {
+
+            
+            const department = document.getElementById("department-id");
+            const category = document.getElementById("category-id");
+            const userlist = document.getElementById("assigned-to-id");
+
+            // Limpiar el combo
+            //category.innerHTML = '<option value="">Select a department first</option>';
+            category.innerHTML = '';
+            userlist.innerHTML = '';
+            if (department.value === "")
+            {
+            category.innerHTML = '<option value="">Select a department first</option>'; category.disabled = true;
+            userlist.innerHTML = '<option value="">Select a department first</option>'; userlist.disabled = true;
+            return false;
+            }
+            
+
+            try 
+            {
+
+                const response = await fetch(`/Admin/Ticket/GetCategoriesByDepartment?departmentId=${department.value}`);
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error(errorText);
+                    return;
+                }
+                const data = await response.json();
+                //const text = await response.text();
+                //console.log(text);
+                //category.innerHTML = '<option value="">Select a department first</option>';
+                category.disabled = false;
+                userlist.disabled = false;
+                //Categories
+                data.categories.forEach(c => {
+                    category.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                });
+                //Users
+                data.users.forEach(u => {
+                    userlist.innerHTML += `<option value="${u.id}">${u.text}</option>`;
+                });
+
+
+            }catch (error) 
+            {
+                alert(error);
+                console.error(error);
+            }
+
+        }
+        /**** LOAD COMBOBOX ON CHANGE */
+        /**** LOAD COMBOBOX ON CHANGE */
+        /**** LOAD COMBOBOX ON CHANGE */
+
+
+        /**** CreateUpdateTicket CreateUpdateTicket */
+        /**** CreateUpdateTicket CreateUpdateTicket */
+        /**** CreateUpdateTicket CreateUpdateTicket */
+
+        async function CreateUpdateTicket(){
+
+            
+        if ( ValidateInputs() == false)
+        {
+            return false;
+        }
+    
+        const result = await Swal.fire({
+        title: "Create Ticket?",
+        text: "Do you want to save this ticket?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, create it",
+        cancelButtonText: "Cancel"
+        });
+
+        if (!result.isConfirmed)
+        {
+            return false;
+        }
+            
+        //CREATE THE FORMDATA
+        const formData = new FormData();
+
+        formData.append("Title", document.getElementById("title").value);
+        formData.append("Description", document.getElementById("description").value);
+        formData.append("StatusId", document.getElementById("status").value);
+        formData.append("PriorityId", document.getElementById("priority").value);
+        formData.append("DepartmentId", document.getElementById("department-id").value);
+        formData.append("CategoryId", document.getElementById("category-id").value);
+        formData.append("AssignedToId", document.getElementById("assigned-to-id").value);
+
+
+        try {
+
+        const response = await fetch("/Admin/Ticket/CreateTicket", {
+        method: "POST",
+        body: formData
+        });
+
+        if (!response.ok) 
+        {
+            const error = await response.text();
+            console.log(error);
+
+            Swal.fire({
+            icon: "error",
+            title: "Server Error",
+            html: `<pre>${error}</pre>`
+            });
+
+            return false;
+        }
+
+        const data = await response.json();
+
+        await Swal.fire({
+            icon: "success",
+            title: "Success",
+            text: data.message,
+            confirmButtonColor: "#0d6efd",
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: true
+        });
+
+        //Send to INDEX
+        window.location.href = "/Admin/Ticket";
+
+        }catch (error) {
+
+        await Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: error.message,
+            confirmButtonColor: "#dc3545"
+        });
+
+    }
+
+//End
+}
+
+
+         function ValidateInputs()
+        {
+            const title = document.getElementById("title");
+            const description = document.getElementById("description");
+            const status = document.getElementById("status");
+            const priority = document.getElementById("priority");
+            const department = document.getElementById("department-id");
+            const category = document.getElementById("category-id");
+            const assignedto = document.getElementById("assigned-to-id");
+            
+            
+            if (title.value.trim() === "") {
+            AlertSwalFire("Please enter the ticket title.");
+            title.focus();
+            return false;
+            }
+
+            if (description.value.trim() === "") {
+            AlertSwalFire("Please enter the ticket description.");
+            description.focus();
+            return false;
+            }
+
+            if (!status.value || status.value == "0") {
+                AlertSwalFire("Please select a status.");
+            status.focus();
+            return false;
+            }
+
+            if (!priority.value) {
+            AlertSwalFire("Please select a priority.");
+            priority.focus();
+            return false;
+            }
+
+            if (!department.value) {
+            AlertSwalFire("Please select a department.");
+            department.focus();
+            return false;
+            }
+
+            if (!category.value) {
+            AlertSwalFire("Please select a category.");
+            category.focus();
+            return false;
+            }
+
+            if (!assignedto.value) {
+            AlertSwalFire("Please select a user to assigned the ticket.");
+            assignedto.focus();
+            return false;
+            }
+            return true;
+        }
+
+         function AlertSwalFire(message)
+        {
+            Swal.fire({
+                title: "Validation",
+                text: message,
+                icon: "warning",
+                confirmButtonColor: "#0d6efd"
+            });
+        }
+
+        /**** CreateUpdateTicket CreateUpdateTicket */
+        /**** CreateUpdateTicket CreateUpdateTicket */
+        /**** CreateUpdateTicket CreateUpdateTicket */
+
+    </script>
+
+}

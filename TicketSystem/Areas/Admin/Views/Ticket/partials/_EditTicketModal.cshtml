@@ -1,0 +1,140 @@
+﻿<div class="modal fade" id="editTicketModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Ticket</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input  type="hidden" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label>Title</label>
+                    <input class="form-control"
+                           value="@Model.Title"
+                           id="title-id" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Description</label>
+                    <textarea class="form-control"
+                              rows="5"
+                              id="description-id">@Model.Description</textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button onclick="SaveChanges(@Model.Id);" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+              
+<script>
+
+
+
+    async function SaveChanges(ticketId)
+    {
+                
+        //add ticketId
+        //CREATE THE FORMDATA
+        const formData = new FormData();
+        formData.append("Id", ticketId);
+        formData.append("Title", document.getElementById("title-id").value);
+        formData.append("Description", document.getElementById("description-id").value);
+
+
+        const result = await Swal.fire({
+        title: "Update the Ticket Changes?",
+        text: "Do you want to update Title & Description of this ticket?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, Update It",
+        cancelButtonText: "Cancel"
+        });
+
+        if (!result.isConfirmed)
+        {
+        return false;
+        }
+
+        try {
+
+        const response = await fetch("/Admin/Ticket/UpdateTitleDescription", {
+        method: "POST",
+        body: formData
+        });
+
+        if (!response.ok)
+        {
+        const error = await response.text();
+        console.log(error);
+
+        Swal.fire({
+        icon: "error",
+        title: "Server Error",
+        html: `<pre>${error}</pre>`
+        });
+
+        return false;
+        }
+
+        const data = await response.json();
+
+        await Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: data.message,
+        confirmButtonColor: "#0d6efd",
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: true
+        });
+
+        //Send to INDEX
+        //window.location.href = "/Admin/Ticket";
+        //After Success UPDATE TEXT
+
+        document.getElementById("title-text").textContent = document.getElementById("title-id").value;
+        document.getElementById("description-text").textContent = document.getElementById("description-id").value;
+
+        //Destruir Modal
+        const modalElement = document.getElementById("editTicketModal");
+        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.hide();
+
+
+
+
+
+        }catch (error) {
+
+        await Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: error.message,
+        confirmButtonColor: "#dc3545"
+        });
+        }
+
+    }
+
+</script>
+
+
+                

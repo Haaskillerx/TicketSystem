@@ -1,0 +1,163 @@
+﻿@using TicketSystem.Models.Identity
+@model IEnumerable<ApplicationUser>
+@{
+    ViewData["Title"] = "Lista de Usuarios";
+}
+
+<div class="page" style="">
+
+
+    <div class="">
+        <div class="row align-items-center">
+            <!-- Columna del título -->
+            <div class="col text-center">
+                <h2 class="mb-0">User List</h2>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Columna del botón -->
+    <div class="col-auto text-start">
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-dark">
+            <i class="fas fa-plus"></i> &nbsp; Add User
+        </a>
+
+        <a href="javascript:void(0)" onclick="loadUsers(false)" class="btn btn-primary">
+            Active Users
+        </a>
+
+        <a href="javascript:void(0)" onclick="loadUsers(true)" class="btn btn-danger">
+             Deactivated Users
+        </a>
+    </div>
+
+
+<br />
+
+
+<div  id="tableContainer" class="" style="background-color:#f0f0f0; width:100%;" >
+    @await Html.PartialAsync("_UserList", Model)
+</div>
+
+
+
+
+<div style="clear:both;"></div>
+
+@*Fin Del Html*@
+</div>
+
+@section Scripts {
+
+@{
+<partial name="_ValidationScriptsPartial" />
+}
+<script>
+
+    //OnDocumentLoad
+    $(function () {
+
+
+        // Your JavaScript code here will run when the DOM is ready.
+        loadUsers();
+
+    });
+
+        //Recargar una Tabla Parcial con AJAX
+        function loadUsers(showInactive) {
+
+            $.ajax({
+                url: "/Admin/Users/GetUsers",
+                type: "GET",
+                data: { showInactive: showInactive },
+                success: function (html) {
+
+                    // Destroy DataTable si ya existe
+                    if ($.fn.DataTable.isDataTable("#table-users")) {
+                        $("#table-users").DataTable().destroy();
+                    }
+
+                    $("#tableContainer").html(html);
+
+                    // Reinicializar DataTable
+                    $("#table-users").DataTable({
+                        language: {
+                            search: "Search:",
+                            emptyTable: "No users found",
+                            zeroRecords: "No matching records"
+                        },
+                        responsive: true,
+                        pageLength: 10
+                    });
+                },
+                error: function () {
+                    alert("Error loading users");
+                }
+            });
+        }
+
+
+
+
+
+
+//DEACTIVATE USERS FUNCTION
+
+
+
+
+        function deactivateUser(id) {
+
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: "Este usuario será desactivado.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Sí, desactivar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+
+                if (!result.isConfirmed) return;
+
+                let formData = new FormData();
+                formData.append("id", id);
+
+                fetch('/Admin/Users/Deactivate', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Hecho',
+                            text: data.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                    else {
+                        Swal.fire('Error', data.message, 'error');
+                    }
+                })
+                .catch(() => {
+                    Swal.fire('Error', 'Ocurrió un problema en el servidor', 'error');
+                });
+
+            });
+        }
+
+
+</script>
+<!-- End Scripts -->
+}

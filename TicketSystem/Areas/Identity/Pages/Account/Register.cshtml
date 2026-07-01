@@ -1,0 +1,330 @@
+@page
+@using TicketSystem.Models.Identity
+@using Microsoft.AspNetCore.Mvc.Rendering
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@using TicketSystem.Utilities
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+    var title = "";
+    var mode = "";
+}
+
+@if (Model.Input.Id == null)
+{
+    title = "Create a new account For the Ticket System.";
+    mode = "Register";
+}
+else
+{
+    mode = "Edit";
+    title = "Edit the account For the Ticket System.";
+}
+
+
+
+<h1>@mode</h1>
+
+
+
+
+
+
+<div class="row d-flex align-items-center justify-center-items">
+    <div class="">
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <!-- HIDDEN INPUTS-->
+            <input type="hidden" asp-for="Input.Id" />
+
+
+            <h2>@title</h2>
+            <hr />
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <label asp-for="Input.Email">Email</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            
+
+
+            <!-- Campos Nuevos -->
+            <div class="form-floating mb-3">
+                <input asp-for="Input.FirstName" class="form-control" autocomplete="name" aria-required="true" placeholder="Your Name..." />
+                <label asp-for="Input.FirstName">Name</label>
+                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.LastName" class="form-control" autocomplete="name" aria-required="true" placeholder="Your Last Name..." />
+                <label asp-for="Input.LastName">Last Name</label>
+                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+            </div>
+
+
+            <!-- Departments ComboBox SelectListItem -->
+            <!-- Departments ComboBox SelectListItem -->
+            <!-- Departments ComboBox SelectListItem -->
+            <div class="form-floating mb-3">
+                <select asp-for="Input.DepartmentId"
+                        asp-items="Model.Departments"
+                        class="form-control">
+                    <option value="" disabled selected >Select Department</option>
+                </select>
+
+                <label asp-for="Input.DepartmentId">Department</label>
+                <span asp-validation-for="Input.DepartmentId" class="text-danger"></span>
+            </div>
+            <!-- Departments ComboBox SelectListItem -->
+            <!-- Departments ComboBox SelectListItem -->
+            <!-- Departments ComboBox SelectListItem -->
+
+
+
+
+            <div class="form-floating mb-3 d-none">
+                <input asp-for="Input.Address" class="form-control" autocomplete="address" aria-required="true" placeholder="Your address..." />
+                <label asp-for="Input.Address">Address</label>
+                <span asp-validation-for="Input.Address" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3 d-none">
+                <input asp-for="Input.City" class="form-control" autocomplete="city" aria-required="true" placeholder="City..." />
+                <label asp-for="Input.City">City</label>
+                <span asp-validation-for="Input.City" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating mb-3 d-none">
+                <input asp-for="Input.Country" class="form-control" autocomplete="country" aria-required="true" placeholder="Country..." />
+                <label asp-for="Input.Country">Country</label>
+                <span asp-validation-for="Input.Country" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating mb-3 d-none">
+                <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="phonenumber" aria-required="true" placeholder="Phone..." />
+                <label asp-for="Input.PhoneNumber">Phone</label>
+                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+            </div>
+            <!-- Campos Nuevos -->
+
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label asp-for="Input.Password">Password</label>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            @{var user = await UserManager.GetUserAsync(User); }
+
+            @if ((User.IsInRole(CustomRoles.Admin) || User.IsInRole(CustomRoles.Manager))
+                                && user?.DepartmentId == 1)
+            {
+
+
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <h4>Role Selector</h4>
+                    </div>
+
+                    <div class="col-6">
+                        @for (int i = 0; i < Model.Input.Roles.Count; i++)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" 
+                                       asp-for="Input.Roles[i].IsSelected" />
+
+                                <input type="hidden"
+                                       asp-for="Input.Roles[i].Name" />
+
+                                <label class="form-check-label">
+                                    @Model.Input.Roles[i].Name
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+
+
+                <!-- Role Selector -->
+                <div class="form-group row d-none">
+                    <div class="col-md-6">
+                        <h4>Role Selector:</h4>
+                    </div>
+                    <div class="col-6">
+                        <input type="radio" name="radRoleUser" value="@CustomRoles.Manager" />
+                        @CustomRoles.Manager
+
+                        <input type="radio" name="radRoleUser" value="@CustomRoles.Admin" />
+                        @CustomRoles.Admin
+
+                        <input type="radio" name="radRoleUser" value="@CustomRoles.Supervisor" />
+                        @CustomRoles.Supervisor
+
+                        <input type="radio" name="radRoleUser" value="@CustomRoles.Support" />
+                        @CustomRoles.Support
+
+                        <input type="radio" name="radRoleUser" value="@CustomRoles.User" />
+                        @CustomRoles.User
+                    </div>
+
+                </div>
+                <br />
+                <!-- Role Selector -->
+            }
+
+
+
+
+
+
+
+
+            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+        </form>
+    </div>
+    <div class="col-md-6 col-md-offset-2 d-none">
+        <section>
+            <h3>Use another service to register.</h3>
+            <hr />
+            @{
+                if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                {
+                    <div>
+                        <p>
+                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
+                            about setting up this ASP.NET application to support logging in via external services</a>.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+                        <div>
+                            <p>
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                                }
+                            </p>
+                        </div>
+                    </form>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+
+    <script>
+
+        document.getElementById("registerForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = new FormData(form);
+
+    // 👇 detectar si es EDIT o CREATE
+    const id = form.querySelector("[name='Input.Id']")?.value;
+    const handler = id && id.length > 0 ? "EditAsyncJS" : "AsyncJS";
+
+    try {
+        const response = await fetch(`/Identity/Account/Register?handler=${handler}`, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            Swal.fire({
+                icon: 'success',
+                title: handler === "AsyncJS" ? "Created" : "Updated",
+                text: data.message,
+                timer: 2000,
+                showConfirmButton: false
+            }).then(() => {
+
+                                if(handler == "EditAsyncJS"){
+                            window.location.href = "/Admin/Users";
+                        }else if(handler == "AsyncJS") {
+                            window.location.href="/Identity/Account/Login";
+                }
+                
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: data.message
+            });
+        }
+
+    } catch (error) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Server error',
+            text: 'Something went wrong'
+        });
+    }
+});
+
+
+
+        //FUNCION CREAR USUARIO
+        /*
+        document.getElementById("registerForm").addEventListener("submit", async function (e) {
+            e.preventDefault(); // 🚫 evita submit normal
+
+            const form = e.target;
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch("/Identity/Account/Register?handler=AsyncJS", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: data.message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = "/"; // o donde quieras redirigir
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.message
+                    });
+                }
+
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Server error',
+                    text: 'Something went wrong'
+                });
+            }
+        });
+        */
+
+
+    </script>
+
+
+}
